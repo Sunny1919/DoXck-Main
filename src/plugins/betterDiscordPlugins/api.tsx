@@ -10,6 +10,7 @@ import { Logger } from "@utils/Logger";
 import { ContextMenuApi, createRoot, Menu, React, ReactDOM, useStateFromStores } from "@webpack/common";
 
 import { Native } from "./native-bridge";
+import { getInternalInstance, getOwnerInstance, ReactUtilsApi } from "./reactUtils";
 import { UiApi, uiToast } from "./ui";
 import { WebpackApi } from "./webpackApi";
 
@@ -408,34 +409,6 @@ const UtilsApi = {
     }
 };
 
-const getInternalInstance = (node: any) => node?.[Object.keys(node ?? {}).find(k => k.startsWith("__reactFiber$")) as string];
-
-const ReactUtilsApi = {
-    getInternalInstance,
-    getOwnerInstance(node: any, { include, exclude = ["Popout", "Tooltip", "Scroller", "BackgroundFlash"], filter = (_: any) => _ }: { include?: string[]; exclude?: string[]; filter?: AnyFn; } = {}) {
-        if (node == null) return null;
-        let fiber = getInternalInstance(node);
-        while (fiber?.return) {
-            fiber = fiber.return;
-            const inst = fiber.stateNode;
-            if (inst && !(inst instanceof HTMLElement) && typeof inst === "object") {
-                const name = fiber.type?.displayName ?? fiber.type?.name ?? "";
-                if (exclude.includes(name)) continue;
-                if (include && !include.includes(name)) continue;
-                if (filter(inst)) return inst;
-            }
-        }
-        return null;
-    },
-    wrapElement(element: HTMLElement) {
-        return class Wrapped extends React.Component {
-            ref = React.createRef<HTMLDivElement>();
-            componentDidMount() { this.ref.current?.append(element); }
-            render() { return <div className="bd-wrapped-element" ref={this.ref} />; }
-        };
-    }
-};
-
 const HooksApi = {
     useStateFromStores,
     useForceUpdate() {
@@ -537,7 +510,7 @@ const staticApi = {
     findModuleByProps: (...props: string[]) => WebpackApi.getByKeys(...props),
     findModuleByDisplayName: (name: string) => WebpackApi.getByDisplayName(name),
     getInternalInstance,
-    getOwnerInstance: ReactUtilsApi.getOwnerInstance,
+    getOwnerInstance,
     suppressErrors: (fn: AnyFn, message = "") => (...args: any[]) => { try { return fn(...args); } catch (e) { logger.error(message, e); } },
     monkeyPatch(obj: any, name: string, opts: { before?: AnyFn; after?: AnyFn; instead?: AnyFn; once?: boolean; displayName?: string; }) {
         const caller = opts.displayName ?? "monkeyPatch";
