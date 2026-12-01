@@ -157,7 +157,7 @@ function css() {
 
     const tint = rgba(t.overlayRgb, a);
     const tintHigh = rgba(t.overlayRgb, a + 0.16);
-    const floating = rgba(t.overlayRgb, a + 0.34);
+    const floating = rgba(t.overlayRgb, Math.max(a + 0.34, 0.72));
     const field = rgba(t.overlayRgb, a + 0.08);
 
     const backdrop = `${refraction ? `url(#${FILTER_ID}) ` : ""}blur(${blur}px) saturate(${saturation}%) brightness(${t.isLight ? 1.05 : 1.12})`;
@@ -244,6 +244,7 @@ function css() {
         '[class*="popout_"]',
         '[class*="tooltip_"]',
         '[class*="modal__"]',
+        '[class*="container_"][class*="padding-size-"]',
         '[class*="modalContentInner_"]',
         '[class*="autocomplete_"]',
         '[class*="contentWrapper_"][class*="picker"]',

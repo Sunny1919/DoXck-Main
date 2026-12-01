@@ -17,9 +17,10 @@
 */
 
 import { definePluginSettings } from "@api/Settings";
-import { BackupRestoreIcon, CloudIcon, MainSettingsIcon, PaintbrushIcon, PatchHelperIcon, PlaceholderIcon, PluginsIcon, UpdaterIcon, VesktopSettingsIcon } from "@components/Icons";
+import { BackupRestoreIcon, CloudIcon, PaintbrushIcon, PatchHelperIcon, PlaceholderIcon, PluginsIcon, UpdaterIcon, VesktopSettingsIcon } from "@components/Icons";
 import { BackupAndRestoreTab, CloudTab, PatchHelperTab, PluginsTab, ThemesTab, UpdaterTab, VencordTab } from "@components/settings/tabs";
 import { Devs } from "@utils/constants";
+import { DOXCK_LOGO } from "@utils/doxckLogo";
 import { isTruthy } from "@utils/guards";
 import definePlugin, { IconProps, OptionType } from "@utils/types";
 import { waitFor } from "@webpack";
@@ -75,6 +76,22 @@ interface EntryOptions {
 interface SettingsLayoutBuilder {
     key?: string;
     buildLayout(): SettingsLayoutNode[];
+}
+
+function DoXckIcon({ width = 20, height = 20, className }: IconProps) {
+    return (
+        <span
+            className={className}
+            style={{
+                display: "inline-block",
+                width,
+                height,
+                backgroundColor: "currentColor",
+                WebkitMask: `url(${DOXCK_LOGO}) center / contain no-repeat`,
+                mask: `url(${DOXCK_LOGO}) center / contain no-repeat`
+            }}
+        />
+    );
 }
 
 const settings = definePluginSettings({
@@ -173,7 +190,7 @@ export default definePlugin({
                 title: "DoXck",
                 panelTitle: "DoXck Settings",
                 Component: VencordTab,
-                Icon: MainSettingsIcon
+                Icon: DoXckIcon
             }),
             buildEntry({
                 key: "vencord_plugins",
