@@ -4,9 +4,11 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { app, IpcMainInvokeEvent, shell } from "electron";
+import { DATA_DIR } from "@main/utils/constants";
+import { execFile } from "child_process";
+import { IpcMainInvokeEvent, shell } from "electron";
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "fs";
-import { join } from "path";
+import { join, resolve } from "path";
 
 export interface RawAddon {
     type: "plugin" | "theme";
@@ -15,9 +17,9 @@ export interface RawAddon {
     mtime: number;
 }
 
-// Same layout as BetterDiscord, so an existing BetterDiscord folder is picked up as is
+// Lives next to the other DoXck/Vencord data (settings, themes) instead of a folder of its own
 function baseDir() {
-    return join(app.getPath("appData"), "BetterDiscord");
+    return resolve(DATA_DIR, "betterdiscord");
 }
 
 function ensureDirs() {
@@ -36,8 +38,16 @@ export function getFolder(_: IpcMainInvokeEvent) {
     return ensureDirs().base;
 }
 
-export function openFolder(_: IpcMainInvokeEvent) {
-    return shell.openPath(ensureDirs().base);
+export async function openFolder(_: IpcMainInvokeEvent) {
+    const { base } = ensureDirs();
+
+    // shell.openPath reports success on some Windows setups but opens the Desktop instead
+    if (process.platform === "win32") {
+        execFile("explorer.exe", [base]).on("error", () => { });
+        return "";
+    }
+
+    return shell.openPath(base);
 }
 
 export function listAddons(_: IpcMainInvokeEvent) {

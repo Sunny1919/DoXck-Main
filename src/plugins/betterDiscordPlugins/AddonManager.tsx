@@ -84,7 +84,7 @@ export function AddonManager() {
     return (
         <div>
             <Paragraph>
-                Nạp plugin (.plugin.js) và theme (.theme.css) từ thư mục BetterDiscord (%APPDATA%\BetterDiscord). Bỏ file vào đó rồi bấm Reload.
+                Nạp plugin (.plugin.js) và theme (.theme.css) từ thư mục betterdiscord trong thư mục dữ liệu (%APPDATA%\Vencordetterdiscord). Bỏ file vào đó rồi bấm Reload.
                 BdApi mới được cài một phần nên một số plugin có thể không chạy.
             </Paragraph>
             <div style={{ display: "flex", gap: 8, margin: "12px 0" }}>
