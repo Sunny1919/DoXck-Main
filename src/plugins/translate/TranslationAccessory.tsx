@@ -53,7 +53,7 @@ export function TranslationAccessory({ message }: { message: Message; }) {
 
     useEffect(() => {
         // Ignore MessageLinkEmbeds messages
-        if ((message as any).vencordEmbeddedBy) return;
+        if ((message as any).doxckEmbeddedBy) return;
 
         const setter: TranslationSetter = {
             messageId: message.id,

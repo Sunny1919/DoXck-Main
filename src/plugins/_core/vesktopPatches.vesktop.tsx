@@ -6,7 +6,7 @@
 
 // It really sucks when Vesktop patches break, because to fix them, we need to do a full app update, which is hundreds of MB.
 // This is really inconvenient for users if we do it for individual broken patches.
-// So instead, Vencord will now ship some patches for Vesktop, allowing us to hotfix issues
+// So instead, DoXck will now ship some patches for Vesktop, allowing us to hotfix issues
 
 import { Devs } from "@utils/constants";
 import definePlugin from "@utils/types";

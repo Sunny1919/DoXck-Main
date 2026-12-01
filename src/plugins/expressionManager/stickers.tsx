@@ -274,7 +274,7 @@ export function buildStickerLinkItems(sticker: StickerItem, ParentComponent = Me
                 label="Open Sticker Link"
                 leadingAccessory={{ type: "icon", icon: LinkIcon }}
                 trailingIndicator={{ type: "icon", icon: TopRightArrow }}
-                action={() => VencordNative.native.openExternal(formatStickerURL(sticker, 512))}
+                action={() => DoXckNative.native.openExternal(formatStickerURL(sticker, 512))}
             />
         </ParentComponent>
     );

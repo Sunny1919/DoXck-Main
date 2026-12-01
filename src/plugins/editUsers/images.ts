@@ -31,7 +31,7 @@ const imageListeners = new Map<string, Set<() => void>>();
 
 function getStore() {
     return store ??= DataStore.createStore(
-        IS_REPORTER ? "VencordEditUsersReporter" : "VencordEditUsers",
+        IS_REPORTER ? "DoXckEditUsersReporter" : "DoXckEditUsers",
         "images"
     );
 }

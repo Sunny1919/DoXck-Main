@@ -243,7 +243,7 @@ function CustomInstanceAboutComponent() {
 
     const [cspAllowed] = useAwaiter(async () => {
         if (!instanceAPIBaseUrl || !instanceBaseURL) return true;
-        return await VencordNative.csp.isDomainAllowed(instanceAPIBaseUrl, ["connect-src"]) && await VencordNative.csp.isDomainAllowed(instanceBaseURL, ["connect-src"]);
+        return await DoXckNative.csp.isDomainAllowed(instanceAPIBaseUrl, ["connect-src"]) && await DoXckNative.csp.isDomainAllowed(instanceBaseURL, ["connect-src"]);
     }, { fallbackValue: true, deps: [instanceAPIBaseUrl, instanceBaseURL, signal] });
 
     if (!instanceAPIBaseUrl || !instanceBaseURL)
@@ -257,15 +257,15 @@ function CustomInstanceAboutComponent() {
     if (!cspAllowed)
         return (
             <Card variant="warning">
-                <Heading className={Margins.bottom8}>Allow Vencord to connect to ListenBrainz instance</Heading>
-                <Paragraph>To use your custom ListenBrainz instance, you must first allow Vencord to connect to it.</Paragraph>
+                <Heading className={Margins.bottom8}>Allow DoXck to connect to ListenBrainz instance</Heading>
+                <Paragraph>To use your custom ListenBrainz instance, you must first allow DoXck to connect to it.</Paragraph>
                 <Button
                     size="small"
                     className={Margins.top8}
                     variant="secondary"
                     onClick={async () => {
                         for (const host of [instanceAPIBaseUrl, instanceBaseURL]) {
-                            const res = await VencordNative.csp.requestAddOverride(host, ["connect-src"], "MusicRichPresence");
+                            const res = await DoXckNative.csp.requestAddOverride(host, ["connect-src"], "MusicRichPresence");
                             if (!res) return;
                         }
                         forceUpdate();

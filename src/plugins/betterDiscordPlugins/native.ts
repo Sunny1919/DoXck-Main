@@ -16,7 +16,7 @@ export interface RawAddon {
     mtime: number;
 }
 
-// Lives next to the other DoXck/Vencord data (settings, themes) instead of a folder of its own
+// Lives next to the other DoXck data (settings, themes) instead of a folder of its own
 function baseDir() {
     return resolve(DATA_DIR, "betterdiscord");
 }

@@ -46,9 +46,9 @@ declare global {
     export var BUILD_TIMESTAMP: number;
     export var DESKTOP_MONACO_EDITOR_URL: string;
 
-    export var VencordNative: typeof import("./VencordNative").default;
-    export var Vencord: typeof import("./Vencord");
-    export var VencordStyles: Map<string, Style>;
+    export var DoXckNative: typeof import("./DoXckNative").default;
+    export var DoXck: typeof import("./DoXck");
+    export var DoXckStyles: Map<string, Style>;
     export var appSettings: {
         set(setting: string, v: any): void;
     };

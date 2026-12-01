@@ -17,42 +17,42 @@
 */
 
 export const enum IpcEvents {
-    INIT_FILE_WATCHERS = "VencordInitFileWatchers",
+    INIT_FILE_WATCHERS = "DoXckInitFileWatchers",
 
-    OPEN_QUICKCSS = "VencordOpenQuickCss",
-    GET_QUICK_CSS = "VencordGetQuickCss",
-    SET_QUICK_CSS = "VencordSetQuickCss",
-    QUICK_CSS_UPDATE = "VencordQuickCssUpdate",
+    OPEN_QUICKCSS = "DoXckOpenQuickCss",
+    GET_QUICK_CSS = "DoXckGetQuickCss",
+    SET_QUICK_CSS = "DoXckSetQuickCss",
+    QUICK_CSS_UPDATE = "DoXckQuickCssUpdate",
 
-    GET_SETTINGS = "VencordGetSettings",
-    SET_SETTINGS = "VencordSetSettings",
+    GET_SETTINGS = "DoXckGetSettings",
+    SET_SETTINGS = "DoXckSetSettings",
 
-    GET_THEMES_LIST = "VencordGetThemesList",
-    GET_THEME_DATA = "VencordGetThemeData",
-    GET_THEME_SYSTEM_VALUES = "VencordGetThemeSystemValues",
-    THEME_UPDATE = "VencordThemeUpdate",
+    GET_THEMES_LIST = "DoXckGetThemesList",
+    GET_THEME_DATA = "DoXckGetThemeData",
+    GET_THEME_SYSTEM_VALUES = "DoXckGetThemeSystemValues",
+    THEME_UPDATE = "DoXckThemeUpdate",
 
-    OPEN_EXTERNAL = "VencordOpenExternal",
-    OPEN_THEMES_FOLDER = "VencordOpenThemesFolder",
-    OPEN_SETTINGS_FOLDER = "VencordOpenSettingsFolder",
+    OPEN_EXTERNAL = "DoXckOpenExternal",
+    OPEN_THEMES_FOLDER = "DoXckOpenThemesFolder",
+    OPEN_SETTINGS_FOLDER = "DoXckOpenSettingsFolder",
 
-    UPDATER_LIST_UPDATES = "VencordGetUpdates",
-    UPDATER_GET_REPO = "VencordGetRepo",
-    UPDATER_FETCH_UPDATE = "VencordUpdate",
-    UPDATER_APPLY_UPDATE = "VencordBuild",
+    UPDATER_LIST_UPDATES = "DoXckGetUpdates",
+    UPDATER_GET_REPO = "DoXckGetRepo",
+    UPDATER_FETCH_UPDATE = "DoXckUpdate",
+    UPDATER_APPLY_UPDATE = "DoXckBuild",
 
-    OPEN_MONACO_EDITOR = "VencordOpenMonacoEditor",
-    GET_MONACO_THEME = "VencordGetMonacoTheme",
+    OPEN_MONACO_EDITOR = "DoXckOpenMonacoEditor",
+    GET_MONACO_THEME = "DoXckGetMonacoTheme",
 
-    GET_PLUGIN_IPC_METHOD_MAP = "VencordGetPluginIpcMethodMap",
+    GET_PLUGIN_IPC_METHOD_MAP = "DoXckGetPluginIpcMethodMap",
 
-    CSP_IS_DOMAIN_ALLOWED = "VencordCspIsDomainAllowed",
-    CSP_REMOVE_OVERRIDE = "VencordCspRemoveOverride",
-    CSP_REQUEST_ADD_OVERRIDE = "VencordCspRequestAddOverride",
+    CSP_IS_DOMAIN_ALLOWED = "DoXckCspIsDomainAllowed",
+    CSP_REMOVE_OVERRIDE = "DoXckCspRemoveOverride",
+    CSP_REQUEST_ADD_OVERRIDE = "DoXckCspRequestAddOverride",
 
-    GET_RENDERER_CSS = "VencordGetRendererCss",
-    RENDERER_CSS_UPDATE = "VencordRendererCssUpdate",
-    PRELOAD_GET_RENDERER_JS = "VencordPreloadGetRendererJs",
+    GET_RENDERER_CSS = "DoXckGetRendererCss",
+    RENDERER_CSS_UPDATE = "DoXckRendererCssUpdate",
+    PRELOAD_GET_RENDERER_JS = "DoXckPreloadGetRendererJs",
 
-    SUPPORTS_WINDOWS_MATERIAL = "VencordSupportsWindowsMaterial",
+    SUPPORTS_WINDOWS_MATERIAL = "DoXckSupportsWindowsMaterial",
 }

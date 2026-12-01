@@ -48,7 +48,7 @@ jobs:
 
             - name: Clean up obsolete files
               run: |
-                  rm -rf dist/*-unpacked dist/vendor Vencord.user.css vencordDesktopRenderer.css vencordDesktopRenderer.css.map
+                  rm -rf dist/*-unpacked dist/vendor DoXck.user.css doxckDesktopRenderer.css doxckDesktopRenderer.css.map
 
             - name: Get some values needed for the release
               id: release_values

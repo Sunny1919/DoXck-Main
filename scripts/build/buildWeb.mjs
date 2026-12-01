@@ -31,9 +31,9 @@ import { BUILD_TIMESTAMP, buildOrWatchAll, commonOpts, commonRendererPlugins, gl
  */
 const commonOptions = {
     ...commonOpts,
-    entryPoints: ["browser/Vencord.ts"],
+    entryPoints: ["browser/DoXck.ts"],
     format: "iife",
-    globalName: "Vencord",
+    globalName: "DoXck",
     external: ["~plugins", "~git-hash", "/assets/*"],
     target: ["esnext"],
     plugins: [
@@ -61,7 +61,7 @@ const buildConfigs = [
     {
         ...commonOptions,
         outfile: "dist/browser.js",
-        footer: { js: "//# sourceURL=file:///VencordWeb" }
+        footer: { js: "//# sourceURL=file:///DoXckWeb" }
     },
     {
         ...commonOptions,
@@ -70,7 +70,7 @@ const buildConfigs = [
             ...commonOptions.define,
             IS_EXTENSION: "true"
         },
-        footer: { js: "//# sourceURL=file:///VencordWeb" }
+        footer: { js: "//# sourceURL=file:///DoXckWeb" }
     },
     {
         ...commonOptions,
@@ -80,13 +80,13 @@ const buildConfigs = [
             IS_USERSCRIPT: "true",
             window: "unsafeWindow",
         },
-        outfile: "dist/Vencord.user.js",
+        outfile: "dist/DoXck.user.js",
         banner: {
             js: readFileSync("browser/userscript.meta.js", "utf-8").replace("%version%", `${VERSION}.${new Date().getTime()}`)
         },
         footer: {
-            // UserScripts get wrapped in an iife, so define Vencord prop on window that returns our local
-            js: "Object.defineProperty(unsafeWindow,'Vencord',{get:()=>Vencord});"
+            // UserScripts get wrapped in an iife, so define DoXck prop on window that returns our local
+            js: "Object.defineProperty(unsafeWindow,'DoXck',{get:()=>DoXck});"
         }
     }
 ];
@@ -123,8 +123,8 @@ async function loadDir(dir, outDir) {
  */
 async function buildExtension(target, files) {
     const entries = {
-        "dist/Vencord.js": await readFile("dist/extension.js"),
-        "dist/Vencord.css": await readFile("dist/extension.css"),
+        "dist/DoXck.js": await readFile("dist/extension.js"),
+        "dist/DoXck.css": await readFile("dist/extension.css"),
         ...await loadDir("node_modules/@vencord/monaco-editor/dist", "vendor/monaco"),
         ...Object.fromEntries(await Promise.all(files.map(async f => {
             let content = await readFile(join("browser", f));
@@ -152,10 +152,10 @@ async function buildExtension(target, files) {
     console.info("Unpacked Extension written to dist/" + target);
 }
 
-const appendCssRuntime = readFile("dist/Vencord.user.css", "utf-8").then(content => {
+const appendCssRuntime = readFile("dist/DoXck.user.css", "utf-8").then(content => {
     const cssRuntime = `unsafeWindow._vcUserScriptRendererCss=\`${content.replaceAll("`", "\\`")}\``;
 
-    return appendFile("dist/Vencord.user.js", cssRuntime);
+    return appendFile("dist/DoXck.user.js", cssRuntime);
 });
 
 if (!process.argv.includes("--skip-extension")) {

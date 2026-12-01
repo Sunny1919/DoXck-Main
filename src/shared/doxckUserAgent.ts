@@ -9,4 +9,4 @@ import gitRemote from "~git-remote";
 
 export { gitHash, gitRemote };
 
-export const VENCORD_USER_AGENT = `Vencord/${gitHash}${gitRemote ? ` (https://github.com/${gitRemote})` : ""}`;
+export const DOXCK_USER_AGENT = `DoXck/${gitHash}${gitRemote ? ` (https://github.com/${gitRemote})` : ""}`;

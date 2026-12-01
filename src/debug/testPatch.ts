@@ -43,7 +43,7 @@ export function previewPatchReplacement(
     }
 
     const canonicalMatch = canonicalizeMatch(match);
-    const pluginPath = `Vencord.Plugins.plugins[${JSON.stringify(plugin)}]`;
+    const pluginPath = `DoXck.Plugins.plugins[${JSON.stringify(plugin)}]`;
     const canonicalReplace = canonicalizeReplace(replace, pluginPath);
     const patchedSource = source.replace(canonicalMatch, canonicalReplace as string);
     return { canonicalMatch, patchedSource };

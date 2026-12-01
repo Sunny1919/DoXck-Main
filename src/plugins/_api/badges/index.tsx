@@ -36,9 +36,9 @@ import definePlugin from "@utils/types";
 import { ContextMenuApi, Menu, Modal, openModal, showToast, UserStore } from "@webpack/common";
 
 const ContributorBadge: ProfileBadge = {
-    id: "vencord_contributor_badge",
-    description: "Vencord Contributor",
-    infoLabel: "Vencord",
+    id: "doxck_contributor_badge",
+    description: "DoXck Contributor",
+    infoLabel: "DoXck",
     rarity: BadgeRarity.MYTHIC,
     iconSrc: "https://cdn.discordapp.com/emojis/1562267648857997356.webp?size=128",
     largeIconSrc: "https://cdn.discordapp.com/emojis/1562267648857997356.webp?size=512",
@@ -76,7 +76,7 @@ function toDirectoryBadge(b: ProfileBadge, userId: string): DirectoryBadge {
         badge_id: id,
         name: b.name ?? b.description ?? "",
         description: b.detail ?? b.description ?? b.name ?? "",
-        info_label: b.infoLabel ?? "Vencord",
+        info_label: b.infoLabel ?? "DoXck",
         rarity: b.rarity ?? BadgeRarity.COMMON,
         simple_icon_url: b.iconSrc!,
         complex_icon_static_url: b.largeIconSrc ?? b.iconSrc!,
@@ -160,7 +160,7 @@ export default definePlugin({
             find: '"BadgeDirectoryStore"',
             replacement: {
                 match: /getBadgeById\((\i),(\i)\)\{/,
-                replace: "$&const vencordBadge=$self.getDirectoryBadge($1);if(vencordBadge)return vencordBadge;"
+                replace: "$&const doxckBadge=$self.getDirectoryBadge($1);if(doxckBadge)return doxckBadge;"
             }
         },
         {
@@ -257,12 +257,12 @@ export default definePlugin({
             }
 
             return {
-                id: `vencord_donor_badge_${idx}`,
+                id: `doxck_donor_badge_${idx}`,
                 iconSrc: badge.badge,
                 largeIconSrc,
                 description: badge.tooltip,
                 name: badge.tooltip,
-                infoLabel: "Vencord Donor",
+                infoLabel: "DoXck Donor",
                 rarity: BadgeRarity.MYTHIC,
                 position: BadgePosition.START,
                 props: {
@@ -278,7 +278,7 @@ export default definePlugin({
                     openModal(props => (
                         <ErrorBoundary noop onError={() => {
                             props.onClose();
-                            VencordNative.native.openExternal("https://github.com/sponsors/Vendicated");
+                            DoXckNative.native.openExternal("https://github.com/sponsors/Vendicated");
                         }}>
                             <Modal
                                 {...props}
@@ -293,7 +293,7 @@ export default definePlugin({
                                     >
                                         <Flex justifyContent="center" alignItems="center" gap="0.5em">
                                             <Heart />
-                                            Vencord Donor
+                                            DoXck Donor
                                         </Flex>
                                     </Text>
                                 }
@@ -315,10 +315,10 @@ export default definePlugin({
                                     </Flex>
                                     <div style={{ padding: "1em" }}>
                                         <Paragraph>
-                                            This badge is a special perk for Vencord Donors
+                                            This badge is a special perk for DoXck Donors
                                         </Paragraph>
                                         <Paragraph className={Margins.top16}>
-                                            Please consider supporting the development of Vencord by becoming a donor. It would mean a lot!!
+                                            Please consider supporting the development of DoXck by becoming a donor. It would mean a lot!!
                                         </Paragraph>
                                     </div>
                                 </div>

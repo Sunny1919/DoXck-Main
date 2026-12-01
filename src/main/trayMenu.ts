@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { gitHash } from "@shared/vencordUserAgent";
+import { gitHash } from "@shared/doxckUserAgent";
 import { app, BaseWindow, BrowserWindow, dialog, Menu, MenuItemConstructorOptions, shell } from "electron";
 import aboutHtml from "file://about.html?minify";
 
@@ -56,11 +56,11 @@ const notify = (window: BaseWindow | undefined, title: string, message: string) 
 
 let isUpdating = false;
 
-function createVencordMenuItems(): MenuItemConstructorOptions[] {
+function createDoXckMenuItems(): MenuItemConstructorOptions[] {
     return [
         { type: "separator" },
         {
-            id: "vencord",
+            id: "doxck",
             label: "DoXck",
             submenu: [
                 {
@@ -113,10 +113,10 @@ export function patchTrayMenu(): void {
     const originalBuildFromTemplate = Menu.buildFromTemplate;
 
     Menu.buildFromTemplate = function (template: MenuItemConstructorOptions[]) {
-        if (isTrayMenu(template) && !template.some(item => item.id === "vencord")) {
+        if (isTrayMenu(template) && !template.some(item => item.id === "doxck")) {
             const separatorIndex = template.findIndex(item => item.type === "separator");
             const insertIndex = separatorIndex !== -1 ? separatorIndex : template.length - 1;
-            template.splice(insertIndex, 0, ...createVencordMenuItems());
+            template.splice(insertIndex, 0, ...createDoXckMenuItems());
         }
 
         return originalBuildFromTemplate.call(this, template);

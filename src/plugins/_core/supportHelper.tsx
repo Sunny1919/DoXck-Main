@@ -26,7 +26,7 @@ import { Flex } from "@components/Flex";
 import { Link } from "@components/Link";
 import { Paragraph } from "@components/Paragraph";
 import { openSettingsTabModal, UpdaterTab } from "@components/settings";
-import { CONTRIB_ROLE_ID, Devs, DONOR_ROLE_ID, KNOWN_ISSUES_CHANNEL_ID, REGULAR_ROLE_ID, SUPPORT_CATEGORY_ID, SUPPORT_CHANNEL_ID, VENBOT_USER_ID, VENCORD_GUILD_ID } from "@utils/constants";
+import { CONTRIB_ROLE_ID, Devs, DONOR_ROLE_ID, DOXCK_GUILD_ID,KNOWN_ISSUES_CHANNEL_ID, REGULAR_ROLE_ID, SUPPORT_CATEGORY_ID, SUPPORT_CHANNEL_ID, VENBOT_USER_ID } from "@utils/constants";
 import { confirmAction, sendMessage } from "@utils/discord";
 import { Logger } from "@utils/Logger";
 import { Margins } from "@utils/margins";
@@ -46,7 +46,7 @@ import plugins, { PluginMeta } from "~plugins";
 import SettingsPlugin from "./settings";
 
 const AdditionalAllowedChannelIds = [
-    "1024286218801926184", // Vencord > #bot-commands
+    "1024286218801926184", // DoXck > #bot-commands
 ];
 
 const TrustedRolesIds = [
@@ -71,7 +71,7 @@ export const IS_UNSUPPORTED_VESKTOP_VERSION = IS_VESKTOP && !isVesktopVersionAtL
 const isSupportAllowedChannel = (channel: Channel) => channel.parent_id === SUPPORT_CATEGORY_ID || AdditionalAllowedChannelIds.includes(channel.id);
 const isSupportChannel = (channelId: string) => ChannelStore.getChannel(channelId)?.parent_id === SUPPORT_CATEGORY_ID;
 const isContributor = () => isPluginDev(AuthenticationStore.getId());
-const isTrustedMember = () => TrustedRolesIds.some(roleId => GuildMemberStore.getSelfMember(VENCORD_GUILD_ID)?.roles.includes(roleId));
+const isTrustedMember = () => TrustedRolesIds.some(roleId => GuildMemberStore.getSelfMember(DOXCK_GUILD_ID)?.roles.includes(roleId));
 const canAccessSupport = () => !(IS_UNSUPPORTED_INSTALL || IS_UNSUPPORTED_VESKTOP_VERSION) || isContributor() || isTrustedMember();
 
 async function forceUpdate() {
@@ -98,7 +98,7 @@ async function generateDebugInfoMessage() {
     })();
 
     const info = {
-        Vencord:
+        DoXck:
             `v${VERSION} • [${gitHash}](<https://github.com/Vendicated/Vencord/commit/${gitHash}>)` +
             `${SettingsPlugin.additionalInfo} - ${Intl.DateTimeFormat("en-GB", { dateStyle: "medium" }).format(BUILD_TIMESTAMP)}`,
         Client: `${RELEASE_CHANNEL} ~ ${client}`,
@@ -111,7 +111,7 @@ async function generateDebugInfoMessage() {
 
     const commonIssues = {
         "Activity Sharing disabled": tryOrElse(() => !ShowCurrentGame.getSetting(), false),
-        "Vencord DevBuild": !IS_STANDALONE,
+        "DoXck DevBuild": !IS_STANDALONE,
         "Has UserPlugins": Object.values(PluginMeta).some(m => m.userPlugin),
         "More than two weeks out of date": BUILD_TIMESTAMP < Date.now() - 12096e5,
     };
@@ -164,7 +164,7 @@ function DevBuildConfirmModal(props: RenderModalProps) {
             }}
         >
             <div>
-                <Paragraph>You are using a custom build of Vencord, which we do not provide support for!</Paragraph>
+                <Paragraph>You are using a custom build of DoXck, which we do not provide support for!</Paragraph>
 
                 <Paragraph className={Margins.top8}>
                     We only provide support for <Link href="https://vencord.dev/download">official builds</Link>.
@@ -186,9 +186,9 @@ function showUnsupportedBuildModal() {
             variant="primary"
         >
             <div>
-                <Paragraph>You are using an externally updated Vencord version, which we do not provide support for!</Paragraph>
+                <Paragraph>You are using an externally updated DoXck version, which we do not provide support for!</Paragraph>
                 <Paragraph className={Margins.top8}>
-                    Please either switch to an <Link href="https://vencord.dev/download">officially supported version of Vencord</Link>, or
+                    Please either switch to an <Link href="https://vencord.dev/download">officially supported version of DoXck</Link>, or
                     contact your package maintainer for support instead.
                 </Paragraph>
             </div>
@@ -207,7 +207,7 @@ export function showUnsupportedVesktopVersionModal() {
         confirmText: "Update now",
         variant: "primary",
         onConfirm() {
-            VencordNative.native.openExternal("https://vesktop.dev/install");
+            DoXckNative.native.openExternal("https://vesktop.dev/install");
         }
     });
 }
@@ -231,14 +231,14 @@ export default definePlugin({
 
     commands: [
         {
-            name: "vencord-debug",
-            description: "Send Vencord debug info",
+            name: "doxck-debug",
+            description: "Send DoXck debug info",
             predicate: ctx => isPluginDev(UserStore.getCurrentUser()?.id) || isSupportAllowedChannel(ctx.channel),
             execute: async () => ({ content: await generateDebugInfoMessage() })
         },
         {
-            name: "vencord-plugins",
-            description: "Send Vencord plugin list",
+            name: "doxck-plugins",
+            description: "Send DoXck plugin list",
             predicate: ctx => isPluginDev(UserStore.getCurrentUser()?.id) || isSupportAllowedChannel(ctx.channel),
             execute: () => ({ content: generatePluginList() })
         }
@@ -285,7 +285,7 @@ export default definePlugin({
                             onCancel={() => openSettingsTabModal(UpdaterTab!)}
                         >
                             <div>
-                                <Paragraph>You are using an outdated version of Vencord! Chances are, your issue is already fixed.</Paragraph>
+                                <Paragraph>You are using an outdated version of DoXck! Chances are, your issue is already fixed.</Paragraph>
                                 <Paragraph className={Margins.top8}>
                                     Please first update before asking for support!
                                 </Paragraph>
@@ -319,7 +319,7 @@ export default definePlugin({
     },
 
     renderMessageAccessory(props) {
-        if (props.message.vencordEmbeddedBy || !canAccessSupport()) return null;
+        if (props.message.doxckEmbeddedBy || !canAccessSupport()) return null;
 
         const buttons = [] as JSX.Element[];
 
@@ -354,21 +354,21 @@ export default definePlugin({
         }
 
         if (props.channel.parent_id === SUPPORT_CATEGORY_ID && PermissionStore.can(PermissionsBits.SEND_MESSAGES, props.channel)) {
-            if (props.message.content.includes("/vencord-debug") || props.message.content.includes("/vencord-plugins")) {
+            if (props.message.content.includes("/doxck-debug") || props.message.content.includes("/doxck-plugins")) {
                 buttons.push(
                     <Button
                         key="vc-dbg"
                         variant="secondary"
                         onClick={async () => sendMessage(props.channel.id, { content: await generateDebugInfoMessage() })}
                     >
-                        Run /vencord-debug
+                        Run /doxck-debug
                     </Button>,
                     <Button
                         key="vc-plg-list"
                         variant="secondary"
                         onClick={async () => sendMessage(props.channel.id, { content: generatePluginList() })}
                     >
-                        Run /vencord-plugins
+                        Run /doxck-plugins
                     </Button>
                 );
             }
@@ -386,9 +386,9 @@ export default definePlugin({
 
         return (
             <Card variant="warning" className={Margins.top8} defaultPadding>
-                Please do not private message Vencord plugin developers for support!
+                Please do not private message DoXck plugin developers for support!
                 <br />
-                Instead, use the Vencord support channel: {Parser.parse("https://discord.com/channels/1015060230222131221/1026515880080842772")}
+                Instead, use the DoXck support channel: {Parser.parse("https://discord.com/channels/1015060230222131221/1026515880080842772")}
                 {!ChannelStore.getChannel(SUPPORT_CHANNEL_ID) && " (Click the link to join)"}
             </Card>
         );

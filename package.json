@@ -2,16 +2,16 @@
     "name": "doxck",
     "version": "1.15.20",
     "private": "true",
-    "description": "DoXck - a Vencord fork with Liquid Glass for Discord",
-    "homepage": "https://github.com/Vendicated/Vencord#readme",
+    "description": "DoXck - a DoXck fork with Liquid Glass for Discord",
+    "homepage": "https://github.com/Sunny1919/DoXck-Main#readme",
     "bugs": {
-        "url": "https://github.com/Vendicated/Vencord/issues"
+        "url": "https://github.com/Sunny1919/DoXck-Main/issues"
     },
     "license": "GPL-3.0-or-later",
-    "author": "Vendicated",
+    "author": "Vendicated, DoXck",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/Vendicated/Vencord.git"
+        "url": "git+https://github.com/Sunny1919/DoXck-Main.git"
     },
     "scripts": {
         "build": "node --require=./scripts/suppressExperimentalWarnings.js scripts/build/build.mjs",

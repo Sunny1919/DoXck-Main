@@ -17,8 +17,8 @@
 */
 
 declare global {
-    export var VencordNative: typeof import("./VencordNative").default;
-    export var Vencord: typeof import("./Vencord");
+    export var DoXckNative: typeof import("./DoXckNative").default;
+    export var DoXck: typeof import("./DoXck");
 }
 
 export { };

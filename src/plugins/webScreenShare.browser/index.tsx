@@ -28,7 +28,7 @@ class NotAllowedError extends Error {
     name = "NotAllowedError";
 }
 
-const logger = new Logger("VencordScreenShare");
+const logger = new Logger("DoXckScreenShare");
 
 const ApplicationStreamingSettingsStore: ApplicationStreamingSettingsStore = findStoreLazy("ApplicationStreamingSettingsStore");
 

@@ -71,7 +71,7 @@ const ctxMenuPatch: NavContextMenuPatchCallback = (children, props) => {
             label="Send Voice Message"
             action={() =>
                 openModal(modalProps => <VoiceMessageModal modalProps={modalProps} />, {
-                    onCloseCallback: () => FluxDispatcher.dispatch({ type: "VENCORD_STOP_RECORDING" })
+                    onCloseCallback: () => FluxDispatcher.dispatch({ type: "DOXCK_STOP_RECORDING" })
                 })
             }
         />

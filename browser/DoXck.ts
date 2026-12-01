@@ -16,6 +16,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import "./VencordNativeStub";
+import "./DoXckNativeStub";
 
-export * from "../src/Vencord";
+export * from "../src/DoXck";

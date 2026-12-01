@@ -2,7 +2,7 @@
     "manifest_version": 2,
     "minimum_chrome_version": "91",
 
-    "name": "Vencord Web",
+    "name": "DoXck Web",
     "description": "The cutest Discord mod now in your browser",
     "author": "Vendicated",
     "homepage_url": "https://github.com/Vendicated/Vencord",
@@ -28,7 +28,7 @@
         {
             "run_at": "document_start",
             "matches": ["*://*.discord.com/*"],
-            "js": ["dist/Vencord.js"],
+            "js": ["dist/DoXck.js"],
             "all_frames": true,
             "world": "MAIN"
         }
@@ -38,11 +38,11 @@
         "scripts": ["background.js"]
     },
 
-    "web_accessible_resources": ["dist/Vencord.js", "dist/Vencord.css", "vendor/*"],
+    "web_accessible_resources": ["dist/DoXck.js", "dist/DoXck.css", "vendor/*"],
 
     "browser_specific_settings": {
         "gecko": {
-            "id": "vencord-firefox@vendicated.dev",
+            "id": "doxck-firefox@vendicated.dev",
             "strict_min_version": "128.0"
         }
     }

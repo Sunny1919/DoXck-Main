@@ -33,7 +33,7 @@ const { Notice, NoticeButton, NoticeCloseButton, _NoticeColors } = mapMangledMod
 
 export const NoticeColors: TNoticeColors = _NoticeColors;
 
-export const VENCORD_NOTICE_TYPE = "VencordNotice";
+export const DOXCK_NOTICE_TYPE = "DoXckNotice";
 export const noticesQueue: Notice[] = [];
 export let currentNotice: Notice | undefined = undefined;
 
@@ -97,7 +97,7 @@ export function showNotice(messageOrNotice: ReactNode | NoticeOptions, buttonTex
                 dismiss();
             }
         },
-        type: VENCORD_NOTICE_TYPE
+        type: DOXCK_NOTICE_TYPE
     };
 
     noticesQueue.push(fullNotice);

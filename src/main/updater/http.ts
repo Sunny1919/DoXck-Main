@@ -17,7 +17,7 @@
 */
 
 import { fetchBuffer, fetchJson } from "@main/utils/http";
-import { VENCORD_USER_AGENT } from "@shared/vencordUserAgent";
+import { DOXCK_USER_AGENT } from "@shared/doxckUserAgent";
 import { writeFile } from "fs/promises";
 import { join } from "path";
 
@@ -25,7 +25,7 @@ import gitHash from "~git-hash";
 import gitRemote from "~git-remote";
 
 import { Updater } from ".";
-import { VENCORD_FILES } from "./common";
+import { DOXCK_FILES } from "./common";
 
 const API_BASE = `https://api.github.com/repos/${gitRemote}`;
 let PendingUpdates = [] as [string, string][];
@@ -36,7 +36,7 @@ async function githubGet<T = any>(endpoint: string) {
             Accept: "application/vnd.github+json",
             // "All API requests MUST include a valid User-Agent header.
             // Requests with no User-Agent header will be rejected."
-            "User-Agent": VENCORD_USER_AGENT
+            "User-Agent": DOXCK_USER_AGENT
         }
     });
 }
@@ -63,7 +63,7 @@ async function fetchUpdate() {
         return false;
 
     data.assets.forEach(({ name, browser_download_url }) => {
-        if (VENCORD_FILES.some(s => name.startsWith(s))) {
+        if (DOXCK_FILES.some(s => name.startsWith(s))) {
             PendingUpdates.push([name, browser_download_url]);
         }
     });

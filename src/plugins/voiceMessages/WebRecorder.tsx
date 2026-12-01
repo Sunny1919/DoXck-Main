@@ -43,7 +43,7 @@ export const VoiceRecorderWeb: VoiceRecorder = ({ setAudioBlob, onRecordingChang
     const [chunks, setChunks] = useState<Blob[]>([]);
     const closed = useRef(false);
 
-    useFluxSubscription("VENCORD_STOP_RECORDING", () => {
+    useFluxSubscription("DOXCK_STOP_RECORDING", () => {
         closed.current = true;
         stopRecording();
     });

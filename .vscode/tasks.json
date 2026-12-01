@@ -5,7 +5,7 @@
     "tasks": [
         {
             "label": "Build",
-            "detail": "Build vencord in development mode",
+            "detail": "Build doxck in development mode",
             "type": "shell",
             "command": "pnpm build --dev",
             "group": {

@@ -113,7 +113,7 @@ export default definePlugin({
         }
 
         const currentChannel = getCurrentChannel();
-        if (currentChannel?.getGuildId() == null || !UserProfile.$$vencordGetWrappedComponent()) {
+        if (currentChannel?.getGuildId() == null || !UserProfile.$$doxckGetWrappedComponent()) {
             return originalRenderPopout();
         }
 

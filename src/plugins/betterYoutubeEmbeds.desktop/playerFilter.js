@@ -5,7 +5,7 @@
  */
 
 (() => {
-    const installed = Symbol.for("Vencord.YoutubeAdblock");
+    const installed = Symbol.for("DoXck.YoutubeAdblock");
     if (window[installed]) {
         return;
     }

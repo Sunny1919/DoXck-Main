@@ -24,13 +24,13 @@ import { MediaEngineStore, showToast, useRef, useState } from "@webpack/common";
 import type { VoiceRecorder } from ".";
 import { settings } from "./settings";
 
-const Native = VencordNative.pluginHelpers.VoiceMessages as PluginNative<typeof import("./native")>;
+const Native = DoXckNative.pluginHelpers.VoiceMessages as PluginNative<typeof import("./native")>;
 
 export const VoiceRecorderDesktop: VoiceRecorder = ({ setAudioBlob, onRecordingChange }) => {
     const [recording, setRecording] = useState(false);
     const closed = useRef(false);
 
-    useFluxSubscription("VENCORD_STOP_RECORDING", () => {
+    useFluxSubscription("DOXCK_STOP_RECORDING", () => {
         closed.current = true;
         stopRecording();
     });
