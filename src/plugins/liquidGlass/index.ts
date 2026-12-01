@@ -59,61 +59,83 @@ const settings = definePluginSettings({
 });
 
 const GLASS_SELECTORS = [
-    '[class*="sidebar_"]',
-    '[class*="panels_"]',
-    '[class*="chatContent_"] form',
+    'nav[class*="guilds_"]',
+    'nav[class*="privateChannels_"]',
+    '[class*="sidebarList"]',
+    '[class*="chatContent_"]',
+    '[class*="aside_"]',
     '[class*="membersWrap_"]',
+    '[class*="panels_"]',
     '[class*="popout_"]',
     '[class*="menu_"][role="menu"]',
-    '[class*="layer_"] [class*="focusLock_"] [class*="root_"]',
+    '[class*="modalContentInner_"]',
     '[class*="tooltip_"]'
+];
+
+const TRANSPARENT_SELECTORS = [
+    "#app-mount",
+    '[class^="bg_"]',
+    '[class*="app_"]',
+    '[class*="base_"]',
+    '[class*="content_"]',
+    '[class^="chat_"]',
+    '[class*="sidebar_"]',
+    '[class*="layer_"]',
+    '[class*="container_"][class*="theme-"]',
+    '[class*="privateChannels_"] [class*="scroller_"]',
+    '[class*="chatContent_"] [class*="scroller_"]',
+    '[class*="aside_"] > *'
 ];
 
 function css() {
     const { blur, saturation, opacity, refraction, specular, background } = settings.store;
-    const a = (opacity / 100).toFixed(2);
-    const backdrop = `${refraction ? `url(#${FILTER_ID}) ` : ""}blur(${blur}px) saturate(${saturation}%)`;
-    const sel = GLASS_SELECTORS.join(",\n");
+    const a = opacity / 100;
+    const backdrop = `${refraction ? `url(#${FILTER_ID}) ` : ""}blur(${blur}px) saturate(${saturation}%) brightness(1.08)`;
 
     const bg = background.trim()
-        ? `url("${background.trim().replace(/["\\n]/g, "")}") center / cover no-repeat fixed`
-        : "linear-gradient(135deg, #5b6cff 0%, #b04bff 45%, #ff6ec7 100%) fixed";
+        ? `url("${background.trim().replace(/["\\\n]/g, "")}") center / cover no-repeat`
+        : `radial-gradient(at 12% 18%, #ff5fa2 0, transparent 46%),
+           radial-gradient(at 88% 12%, #4f8cff 0, transparent 46%),
+           radial-gradient(at 72% 88%, #8a5bff 0, transparent 52%),
+           radial-gradient(at 8% 92%, #19d3c5 0, transparent 46%),
+           #1b1033`;
 
     return `
-html.doxck-liquid-glass body {
+:root,
+:root body {
     background: ${bg} !important;
+    background-attachment: fixed !important;
+    background-size: cover !important;
 }
 
-html.doxck-liquid-glass {
-    --background-base-lowest: transparent;
-    --background-base-lower: rgba(255, 255, 255, ${a});
-    --background-base-low: rgba(255, 255, 255, ${a});
-    --background-surface-high: rgba(255, 255, 255, ${a});
-    --chat-background-default: transparent;
-}
-
-html.doxck-liquid-glass #app-mount,
-html.doxck-liquid-glass [class*="appAsidePanelWrapper_"],
-html.doxck-liquid-glass [class*="bg_"],
-html.doxck-liquid-glass [class*="base_"],
-html.doxck-liquid-glass [class*="content_"][class*="page_"],
-html.doxck-liquid-glass [class*="chat_"] {
-    background: transparent !important;
-}
-
-html.doxck-liquid-glass :is(
-${sel}
+:root :is(
+${TRANSPARENT_SELECTORS.join(",\n")}
 ) {
-    background: rgba(255, 255, 255, ${a}) !important;
+    background: transparent !important;
+    background-color: transparent !important;
+}
+
+:root :is(
+${GLASS_SELECTORS.join(",\n")}
+) {
+    background:
+        linear-gradient(135deg, rgba(255, 255, 255, ${(a * 0.6).toFixed(2)}) 0%, rgba(255, 255, 255, ${(a * 0.12).toFixed(2)}) 100%),
+        rgba(12, 12, 30, 0.34) !important;
     -webkit-backdrop-filter: ${backdrop};
     backdrop-filter: ${backdrop};
+    border-radius: 14px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
     ${specular ? `
     box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.45),
-        inset 0 -1px 0 rgba(255, 255, 255, 0.08),
-        inset 1px 0 0 rgba(255, 255, 255, 0.15),
-        0 8px 32px rgba(0, 0, 0, 0.25);
-    border: 1px solid rgba(255, 255, 255, 0.18);` : ""}
+        inset 1.5px 1.5px 1px -0.5px rgba(255, 255, 255, 0.75),
+        inset -1px -1px 1px -0.5px rgba(255, 255, 255, 0.35),
+        inset 0 0 22px rgba(255, 255, 255, 0.07),
+        0 10px 40px rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.16);` : ""}
+}
+
+:root [class*="chatContent_"] {
+    margin: 0 6px 6px 0;
 }
 `;
 }
@@ -154,12 +176,10 @@ export default definePlugin({
 
     start() {
         style = createAndAppendStyle(STYLE_ID, managedStyleRootNode);
-        document.documentElement.classList.add("doxck-liquid-glass");
         update();
     },
 
     stop() {
-        document.documentElement.classList.remove("doxck-liquid-glass");
         style?.remove();
         style = undefined;
         svg?.remove();
