@@ -138,6 +138,14 @@ window.VencordNative = {
         openFolder: async () => Promise.reject("settings:openFolder is not supported on web"),
     },
 
+    addons: {
+        listSync: () => ({ addons: [], configs: {} }),
+        list: async () => ({ addons: [], configs: {} }),
+        openFolder: async () => Promise.reject("addons:openFolder is not supported on web"),
+        writeConfig: async () => { },
+        fetch: async () => Promise.reject("addons:fetch is not supported on web"),
+    },
+
     pluginHelpers: {} as any,
     csp: {} as any,
 };

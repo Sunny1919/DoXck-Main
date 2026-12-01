@@ -28,6 +28,7 @@ import { SpecialCard } from "@components/settings/SpecialCard";
 import { SettingsTab, wrapTab } from "@components/settings/tabs/BaseTab";
 import { openContributorModal } from "@components/settings/tabs/plugins/ContributorModal";
 import { openPluginModal } from "@components/settings/tabs/plugins/PluginModal";
+import { AddonManager } from "@plugins/_core/doxckAddons/AddonManager";
 import NoTrack from "@plugins/_core/noTrack";
 import SettingsPlugin from "@plugins/_core/settings";
 import { gitRemote } from "@shared/vencordUserAgent";
@@ -221,6 +222,11 @@ function VencordSettings() {
                                 text="Open Settings Folder"
                                 action={() => VencordNative.settings.openFolder()}
                             />
+                            <QuickAction
+                                Icon={FolderIcon}
+                                text="Open Addons Folder"
+                                action={() => VencordNative.addons.openFolder()}
+                            />
                         </>
                     )}
                     <QuickAction
@@ -237,6 +243,17 @@ function VencordSettings() {
             </section>
 
             <Divider />
+
+            {!IS_WEB && (
+                <>
+                    <section className={Margins.top16}>
+                        <Heading className={Margins.bottom8}>Addons</Heading>
+                        <AddonManager />
+                    </section>
+
+                    <Divider />
+                </>
+            )}
 
             <section className={Margins.top16}>
                 <Heading className={Margins.bottom8}>Settings</Heading>

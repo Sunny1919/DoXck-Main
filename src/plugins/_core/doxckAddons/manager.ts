@@ -4,11 +4,11 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { isVencordPluginFile } from "@api/RuntimeAddons";
 import { Logger } from "@utils/Logger";
 import { FluxDispatcher } from "@webpack/common";
 
 import { AddonAccess, primeConfigs, setAddonAccess, unpatchAllFor } from "./api";
-import { Native } from "./native-bridge";
 
 const logger = new Logger("BetterDiscordCompat", "#8aadf4");
 
@@ -233,7 +233,9 @@ function stopAll() {
 export async function reloadAddons() {
     stopAll();
 
-    const { addons: raw, configs } = await Native.listAddons();
+    const { addons: all, configs } = await VencordNative.addons.list();
+    // Vencord-style plugins are registered at startup by the plugin manager, not here
+    const raw = all.filter(a => !(a.type === "plugin" && isVencordPluginFile(a.filename, a.content)));
     primeConfigs(configs);
 
     addons = raw.map(r => {

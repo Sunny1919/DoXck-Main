@@ -4,15 +4,18 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { isPluginEnabled, pluginRequiresRestart, plugins, startPlugin, stopPlugin } from "@api/PluginManager";
+import { runtimeVencordPlugins } from "@api/RuntimeAddons";
+import { Settings } from "@api/Settings";
 import { Button } from "@components/Button";
 import { Divider } from "@components/Divider";
 import { FormSwitch } from "@components/FormSwitch";
 import { Paragraph } from "@components/Paragraph";
 import { Span } from "@components/Span";
+import { promptToRestart } from "@utils/promptToRestart";
 import { Modal, openModal, React, useEffect, useRef, useState } from "@webpack/common";
 
 import { Addon, getAddons, reloadAddons, setAddonEnabled, subscribe } from "./manager";
-import { Native } from "./native-bridge";
 
 function useAddons() {
     const [, force] = useState(0);
@@ -75,20 +78,66 @@ function AddonRow({ addon }: { addon: Addon; }) {
     );
 }
 
+function VencordRow({ file, name, error }: { file: string; name?: string; error?: string; }) {
+    const [, force] = useState(0);
+    const plugin = name ? plugins[name] : undefined;
+
+    if (!plugin) {
+        return (
+            <div>
+                <Span size="md" weight="medium">{file}</Span>
+                <div style={{ color: "var(--text-feedback-critical)" }}>Error: {error ?? "failed to load"}</div>
+                <Divider style={{ margin: "12px 0" }} />
+            </div>
+        );
+    }
+
+    const needsRestart = pluginRequiresRestart(plugin);
+
+    const toggle = (value: boolean) => {
+        Settings.plugins[plugin.name].enabled = value;
+
+        if (needsRestart) {
+            promptToRestart("relaunch");
+        } else if (value) {
+            startPlugin(plugin);
+        } else {
+            stopPlugin(plugin);
+        }
+        force(n => n + 1);
+    };
+
+    return (
+        <div>
+            <FormSwitch
+                title={plugin.name}
+                description={<>
+                    <div>{plugin.description}</div>
+                    <div>{file}{needsRestart ? " - cần khởi động lại để đổi" : ""}</div>
+                </>}
+                value={isPluginEnabled(plugin.name)}
+                onChange={toggle}
+                hideBorder
+            />
+            <Divider style={{ margin: "12px 0" }} />
+        </div>
+    );
+}
+
 export function AddonManager() {
     const addons = useAddons();
     const [busy, setBusy] = useState(false);
-    const plugins = addons.filter(a => a.type === "plugin");
+    const plugins_ = addons.filter(a => a.type === "plugin");
     const themes = addons.filter(a => a.type === "theme");
 
     return (
         <div>
             <Paragraph>
-                Chạy plugin (.plugin.js) và theme (.theme.css) của BetterDiscord. Bỏ file vào thư mục BetterDiscord rồi bấm Reload.
-                BdApi mới được cài một phần nên một số plugin có thể không chạy.
+                Một thư mục dùng chung cho cả plugin BetterDiscord (<code>*.plugin.js</code>), plugin Vencord viết bằng JavaScript (<code>*.vc.js</code>) và theme (<code>*.theme.css</code>).
+                Bỏ file vào thư mục rồi bấm Reload (plugin Vencord có patch thì cần khởi động lại Discord). BdApi mới được cài một phần nên một số plugin BD có thể không chạy.
             </Paragraph>
             <div style={{ display: "flex", gap: 8, margin: "12px 0" }}>
-                <Button size="small" onClick={() => Native.openFolder()}>Mở thư mục</Button>
+                <Button size="small" onClick={() => VencordNative.addons.openFolder()}>Mở thư mục</Button>
                 <Button
                     size="small"
                     variant="secondary"
@@ -102,12 +151,17 @@ export function AddonManager() {
                 </Button>
             </div>
 
-            <Span size="md" weight="semibold">Plugins ({plugins.length})</Span>
+            <Span size="md" weight="semibold">Plugin BetterDiscord ({plugins_.length})</Span>
             <Divider style={{ margin: "8px 0" }} />
-            {plugins.length === 0 && <Paragraph>Chưa có plugin nào.</Paragraph>}
-            {plugins.map(a => <AddonRow key={a.filename} addon={a} />)}
+            {plugins_.length === 0 && <Paragraph>Chưa có plugin nào.</Paragraph>}
+            {plugins_.map(a => <AddonRow key={a.filename} addon={a} />)}
 
-            <Span size="md" weight="semibold">Themes ({themes.length})</Span>
+            <Span size="md" weight="semibold">Plugin Vencord ({runtimeVencordPlugins.length})</Span>
+            <Divider style={{ margin: "8px 0" }} />
+            {runtimeVencordPlugins.length === 0 && <Paragraph>Chưa có plugin nào.</Paragraph>}
+            {runtimeVencordPlugins.map(p => <VencordRow key={p.filename} file={p.filename} name={p.name} error={p.error} />)}
+
+            <Span size="md" weight="semibold">Theme ({themes.length})</Span>
             <Divider style={{ margin: "8px 0" }} />
             {themes.length === 0 && <Paragraph>Chưa có theme nào.</Paragraph>}
             {themes.map(a => <AddonRow key={a.filename} addon={a} />)}

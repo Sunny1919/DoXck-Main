@@ -8,7 +8,6 @@ import { definePluginSettings } from "@api/Settings";
 import { Devs } from "@utils/constants";
 import definePlugin, { OptionType, StartAt } from "@utils/types";
 
-import { AddonManager } from "./AddonManager";
 import { createBdApi } from "./api";
 import { initManager, reloadAddons, shutdownManager } from "./manager";
 
@@ -16,19 +15,15 @@ const settings = definePluginSettings({
     enabled: {
         type: OptionType.CUSTOM,
         default: {} as Record<string, boolean>
-    },
-    manager: {
-        type: OptionType.COMPONENT,
-        component: AddonManager
     }
 });
 
 export default definePlugin({
-    name: "BetterDiscordCompat",
-    description: "Chạy plugin (.plugin.js) và theme (.theme.css) của BetterDiscord ngay trong DoXck",
-    tags: ["Developers", "Utility"],
+    name: "DoXckAddons",
+    description: "Core of DoXck: runs BetterDiscord plugins and themes from the shared addons folder",
     authors: [Devs.DoXck],
-    enabledByDefault: true,
+    required: true,
+    hidden: true,
     settings,
 
     startAt: StartAt.WebpackReady,
