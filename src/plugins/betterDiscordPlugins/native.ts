@@ -5,7 +5,6 @@
  */
 
 import { DATA_DIR } from "@main/utils/constants";
-import { execFile } from "child_process";
 import { IpcMainInvokeEvent, shell } from "electron";
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "fs";
 import { join, resolve } from "path";
@@ -38,16 +37,8 @@ export function getFolder(_: IpcMainInvokeEvent) {
     return ensureDirs().base;
 }
 
-export async function openFolder(_: IpcMainInvokeEvent) {
-    const { base } = ensureDirs();
-
-    // shell.openPath reports success on some Windows setups but opens the Desktop instead
-    if (process.platform === "win32") {
-        execFile("explorer.exe", [base]).on("error", () => { });
-        return "";
-    }
-
-    return shell.openPath(base);
+export function openFolder(_: IpcMainInvokeEvent) {
+    return shell.openPath(ensureDirs().base);
 }
 
 export function listAddons(_: IpcMainInvokeEvent) {
