@@ -10,7 +10,7 @@ import { FluxDispatcher } from "@webpack/common";
 import { AddonAccess, primeConfigs, setAddonAccess, unpatchAllFor } from "./api";
 import { Native } from "./native-bridge";
 
-const logger = new Logger("BetterDiscordCompat", "#8aadf4");
+const logger = new Logger("BetterDiscordPlugins", "#8aadf4");
 
 export type AddonType = "plugin" | "theme";
 

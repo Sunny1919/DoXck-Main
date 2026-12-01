@@ -6,4 +6,4 @@
 
 import { PluginNative } from "@utils/types";
 
-export const Native = VencordNative.pluginHelpers.BetterDiscordCompat as PluginNative<typeof import("./native")>;
+export const Native = VencordNative.pluginHelpers.BetterDiscordPlugins as PluginNative<typeof import("./native")>;

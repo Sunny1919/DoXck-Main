@@ -12,7 +12,7 @@ import { Alerts, ContextMenuApi, Menu, React, ReactDOM, showToast, useStateFromS
 
 import { Native } from "./native-bridge";
 
-const logger = new Logger("BetterDiscordCompat", "#8aadf4");
+const logger = new Logger("BetterDiscordPlugins", "#8aadf4");
 
 type AnyFn = (...args: any[]) => any;
 

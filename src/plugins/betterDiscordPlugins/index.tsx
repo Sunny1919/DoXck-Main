@@ -24,8 +24,8 @@ const settings = definePluginSettings({
 });
 
 export default definePlugin({
-    name: "BetterDiscordCompat",
-    description: "Chạy plugin (.plugin.js) và theme (.theme.css) của BetterDiscord ngay trong DoXck",
+    name: "BetterDiscordPlugins",
+    description: "Load BetterDiscord plugins (.plugin.js) and themes (.theme.css) from the BetterDiscord folder",
     tags: ["Developers", "Utility"],
     authors: [Devs.DoXck],
     enabledByDefault: true,
