@@ -58,6 +58,7 @@ window.DoXckNative = {
     native: {
         getVersions: () => ({}),
         supportsWindowsMaterial: () => false,
+        pluginSync: () => { throw new Error("pluginSync is not supported on web"); },
         openExternal: async url => void open(url, "_blank"),
         getRendererCss: async () => {
             if (IS_USERSCRIPT)

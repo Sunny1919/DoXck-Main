@@ -5,9 +5,9 @@
  */
 
 import { DATA_DIR } from "@main/utils/constants";
-import { IpcMainInvokeEvent, shell } from "electron";
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "fs";
-import { join, resolve } from "path";
+import { ipcMain, IpcMainInvokeEvent, shell } from "electron";
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from "fs";
+import { join, resolve, sep } from "path";
 
 export interface RawAddon {
     type: "plugin" | "theme";
@@ -65,7 +65,7 @@ export function listAddons(_: IpcMainInvokeEvent) {
         } catch { }
     }
 
-    return { addons, configs };
+    return { addons, configs, dir: plugins };
 }
 
 export function writeConfig(_: IpcMainInvokeEvent, name: string, data: string) {
@@ -87,3 +87,46 @@ export async function fetchUrl(_: IpcMainInvokeEvent, url: string, init: { metho
         body
     };
 }
+
+// ------------------------------------------------------------ synchronous fs for plugins (require("fs")), limited to the BetterDiscord folder
+
+function inside(path: string) {
+    const base = baseDir();
+    const full = resolve(path);
+    if (full !== base && !full.startsWith(base + sep)) {
+        throw Object.assign(new Error(`EACCES: access outside of the BetterDiscord folder is not allowed: ${path}`), { code: "EACCES" });
+    }
+    return full;
+}
+
+function runFs(op: string, args: any[]) {
+    const [path, a, b] = args;
+    switch (op) {
+        case "exists": return existsSync(inside(path));
+        case "mkdir": mkdirSync(inside(path), { recursive: !!a }); return;
+        case "readdir": return readdirSync(inside(path));
+        case "stat": {
+            const st = statSync(inside(path));
+            return { size: st.size, mtimeMs: st.mtimeMs, isDirectory: st.isDirectory() };
+        }
+        case "unlink": unlinkSync(inside(path)); return;
+        case "copy": copyFileSync(inside(path), inside(a)); return;
+        case "read": return readFileSync(inside(path)).toString("base64");
+        case "write": {
+            const data = a.kind === "b64" ? Buffer.from(a.data, "base64") : a.data;
+            (b ? appendFileSync : writeFileSync)(inside(path), data);
+            return;
+        }
+        default: throw new Error(`Unknown fs operation ${op}`);
+    }
+}
+
+ipcMain.removeAllListeners("DoXckSync:BetterDiscordFs");
+ipcMain.on("DoXckSync:BetterDiscordFs", (e, op: string, ...args: any[]) => {
+    try {
+        ensureDirs();
+        e.returnValue = { ok: true, value: runFs(op, args) };
+    } catch (err: any) {
+        e.returnValue = { ok: false, error: { code: err?.code ?? "EIO", message: String(err?.message ?? err) } };
+    }
+});

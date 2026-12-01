@@ -7,10 +7,11 @@
 import { addContextMenuPatch, NavContextMenuPatchCallback, removeContextMenuPatch } from "@api/ContextMenu";
 import { Button, Switch } from "@components/index";
 import { Logger } from "@utils/Logger";
-import { cache, fluxStores, wreq } from "@webpack";
-import { Alerts, ContextMenuApi, Menu, React, ReactDOM, showToast, useStateFromStores } from "@webpack/common";
+import { ContextMenuApi, createRoot, Menu, React, ReactDOM, useStateFromStores } from "@webpack/common";
 
 import { Native } from "./native-bridge";
+import { UiApi, uiToast } from "./ui";
+import { WebpackApi } from "./webpackApi";
 
 const logger = new Logger("BetterDiscordPlugins", "#8aadf4");
 
@@ -119,6 +120,9 @@ const PatcherApi = {
     before: (caller: string, obj: any, name: string, cb: AnyFn) => addHook("before", caller, obj, name, cb),
     after: (caller: string, obj: any, name: string, cb: AnyFn) => addHook("after", caller, obj, name, cb),
     instead: (caller: string, obj: any, name: string, cb: AnyFn) => addHook("instead", caller, obj, name, cb),
+    unbindAll(caller: string) {
+        PatcherApi.unpatchAll(caller);
+    },
     unpatchAll(caller: string) {
         for (const byObj of [...patches.values()]) {
             for (const entry of [...byObj.values()]) {
@@ -140,130 +144,11 @@ const PatcherApi = {
     }
 };
 
-// ---------------------------------------------------------------- Webpack
-
-type Filter = (exports: any, module: any, id: any) => boolean;
-interface FindOptions { first?: boolean; defaultExport?: boolean; searchExports?: boolean; }
-
-const isObjectLike = (v: any) => v != null && (typeof v === "object" || typeof v === "function");
+type Filter = (exports: any, module: any, id: any) => any;
 
 function safe<T>(fn: () => T): T | undefined {
     try { return fn(); } catch { return undefined; }
 }
-
-function findModules(filter: Filter, { first = true, defaultExport = true, searchExports = false }: FindOptions = {}) {
-    const results: any[] = [];
-
-    for (const id in cache) {
-        const mod = cache[id];
-        const exports = safe(() => mod?.exports);
-        if (!isObjectLike(exports) || exports === window || exports === document.documentElement) continue;
-
-        if (searchExports) {
-            for (const key of Object.keys(exports)) {
-                const value = safe(() => exports[key]);
-                if (value != null && safe(() => filter(value, mod, id))) {
-                    results.push(value);
-                    if (first) return results;
-                }
-            }
-            continue;
-        }
-
-        let found: any;
-        if (safe(() => filter(exports, mod, id))) found = exports;
-        else {
-            const def = safe(() => exports.default);
-            if (isObjectLike(def) && safe(() => filter(def, mod, id))) found = defaultExport ? def : exports;
-        }
-
-        if (found !== undefined) {
-            results.push(found);
-            if (first) return results;
-        }
-    }
-
-    return results;
-}
-
-const stringOf = (m: any) => safe(() => (typeof m === "function" ? m.toString() : m?.type?.toString?.() ?? m?.render?.toString?.() ?? "")) ?? "";
-
-const Filters = {
-    byKeys: (...keys: string[]): Filter => m => isObjectLike(m) && keys.every(k => safe(() => k in m)),
-    byProps: (...keys: string[]): Filter => Filters.byKeys(...keys),
-    byPrototypeKeys: (...keys: string[]): Filter => m => isObjectLike(m) && isObjectLike(m.prototype) && keys.every(k => k in m.prototype),
-    byStrings: (...strs: string[]): Filter => m => {
-        const s = stringOf(m);
-        return !!s && strs.every(x => s.includes(x));
-    },
-    byDisplayName: (name: string): Filter => m => safe(() => m?.displayName === name) === true,
-    byStoreName: (name: string): Filter => m => safe(() => m?.constructor?.displayName === name || m?.getName?.() === name) === true,
-    bySource: (...strs: string[]): Filter => (_, __, id) => {
-        const src = safe(() => wreq.m[id]?.toString()) ?? "";
-        return strs.every(x => src.includes(x));
-    },
-    combine: (...filters: Filter[]): Filter => (e, m, id) => filters.every(f => f(e, m, id))
-};
-
-function splitOptions(args: any[]) {
-    const last = args[args.length - 1];
-    if (last && typeof last === "object" && !Array.isArray(last)) return [args.slice(0, -1), last] as const;
-    return [args, {}] as const;
-}
-
-const WebpackApi = {
-    Filters,
-    getModule: (filter: Filter, opts: FindOptions = {}) => {
-        const res = findModules(filter, opts);
-        return opts.first === false ? res : res[0];
-    },
-    getModules: (filter: Filter, opts: FindOptions = {}) => findModules(filter, { ...opts, first: false }),
-    getByKeys(...args: any[]) {
-        const [keys, opts] = splitOptions(args);
-        return WebpackApi.getModule(Filters.byKeys(...keys), opts);
-    },
-    getByProps(...args: any[]) {
-        return WebpackApi.getByKeys(...args);
-    },
-    getByStrings(...args: any[]) {
-        const [strs, opts] = splitOptions(args);
-        return WebpackApi.getModule(Filters.byStrings(...strs), opts);
-    },
-    getByDisplayName: (name: string, opts: FindOptions = {}) => WebpackApi.getModule(Filters.byDisplayName(name), opts),
-    getByPrototypeKeys(...args: any[]) {
-        const [keys, opts] = splitOptions(args);
-        return WebpackApi.getModule(Filters.byPrototypeKeys(...keys), opts);
-    },
-    getBySource(...args: any[]) {
-        const [strs, opts] = splitOptions(args);
-        return WebpackApi.getModule(Filters.bySource(...strs), opts);
-    },
-    getStore: (name: string) => fluxStores.get(name) ?? WebpackApi.getModule(Filters.byStoreName(name)),
-    getWithKey(filter: Filter, opts: FindOptions = {}) {
-        let key: string | undefined;
-        const mod = findModules((e, m, id) => {
-            if (!isObjectLike(e)) return false;
-            for (const k of Object.keys(e)) {
-                if (safe(() => filter(e[k], m, id))) { key = k; return true; }
-            }
-            return false;
-        }, { ...opts, searchExports: false })[0];
-        return mod && key ? [mod, key] as const : undefined;
-    },
-    waitForModule(filter: Filter, { signal, defaultExport, searchExports }: FindOptions & { signal?: AbortSignal; } = {}) {
-        return new Promise<any>((resolve, reject) => {
-            const start = Date.now();
-            const tick = () => {
-                if (signal?.aborted) return resolve(undefined);
-                const found = findModules(filter, { defaultExport, searchExports })[0];
-                if (found !== undefined) return resolve(found);
-                if (Date.now() - start > 120_000) return reject(new Error("waitForModule timed out"));
-                setTimeout(tick, 250);
-            };
-            tick();
-        });
-    }
-};
 
 // ---------------------------------------------------------------- DOM
 
@@ -310,6 +195,33 @@ const DomApi = {
         tpl.innerHTML = html.trim();
         if (asFragment) return tpl.content;
         return tpl.content.childNodes.length > 1 ? tpl.content : tpl.content.firstChild;
+    },
+
+    onAdded(selector: string, callback: (el: Element) => void) {
+        const existing = document.querySelector(selector);
+        if (existing) { callback(existing); return () => { }; }
+        const observer = new MutationObserver(() => {
+            const el = document.querySelector(selector);
+            if (el) {
+                observer.disconnect();
+                callback(el);
+            }
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+        return () => observer.disconnect();
+    },
+
+    animate(update: (progress: number) => void, duration: number, { timing = (t: number) => t }: { timing?: (t: number) => number; } = {}) {
+        const start = performance.now();
+        let cancelled = false;
+        const step = (now: number) => {
+            if (cancelled) return;
+            const fraction = Math.min((now - start) / duration, 1);
+            update(timing(fraction));
+            if (fraction < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+        return () => { cancelled = true; };
     },
 
     onRemoved(node: Node, callback: () => void) {
@@ -364,67 +276,6 @@ const DataApi = {
     }
 };
 
-// ---------------------------------------------------------------- UI
-
-type ToastOptions = { type?: string; timeout?: number; };
-
-function uiToast(content: string, { type = "", timeout = 3000 }: ToastOptions = {}) {
-    const variant = type === "success" ? "success" : type === "error" || type === "danger" ? "critical" : "default";
-    showToast({ text: String(content), variant, duration: timeout });
-}
-
-interface ConfirmOptions {
-    confirmText?: string;
-    cancelText?: string;
-    danger?: boolean;
-    onConfirm?: () => void;
-    onCancel?: () => void;
-}
-
-const UiApi = {
-    showToast: uiToast,
-
-    alert(title: any, body: any) {
-        Alerts.show({ title, body, confirmText: "Okay" });
-    },
-
-    showConfirmationModal(title: any, body: any, options: ConfirmOptions = {}) {
-        Alerts.show({
-            title,
-            body: Array.isArray(body) ? <>{body}</> : body,
-            confirmText: options.confirmText ?? "Okay",
-            cancelText: options.cancelText ?? "Cancel",
-            confirmColor: options.danger ? "red" : undefined,
-            onConfirm: options.onConfirm,
-            onCancel: options.onCancel
-        });
-        return title;
-    },
-
-    showNotice(content: any, options: { type?: string; buttons?: { label: string; onClick(): void; }[]; timeout?: number; } = {}) {
-        const colors: Record<string, string> = { info: "#4a90e2", warn: "#faa61a", warning: "#faa61a", error: "#ed4245", danger: "#ed4245", success: "#3ba55d" };
-        const bar = DomApi.createElement("div", {
-            style: {
-                position: "fixed", top: "34px", left: "50%", transform: "translateX(-50%)", zIndex: "9999",
-                padding: "10px 16px", borderRadius: "12px", color: "#fff", display: "flex", gap: "10px", alignItems: "center",
-                background: colors[options.type ?? "info"] ?? colors.info, boxShadow: "0 8px 30px rgba(0,0,0,.35)"
-            }
-        }, typeof content === "string" ? content : (content as Node));
-        for (const b of options.buttons ?? []) {
-            bar.append(DomApi.createElement("button", { onclick: () => { b.onClick(); bar.remove(); }, style: { cursor: "pointer" } }, b.label));
-        }
-        bar.append(DomApi.createElement("button", { onclick: () => bar.remove(), style: { cursor: "pointer" } }, "✕"));
-        document.body.append(bar);
-        if (options.timeout) setTimeout(() => bar.remove(), options.timeout);
-        return () => bar.remove();
-    },
-
-    createTooltip(node: HTMLElement, text: string) {
-        node.title = text;
-        return { label: text, show() { }, hide() { }, disabled: false };
-    }
-};
-
 // ---------------------------------------------------------------- Context menu
 
 // Menu parts are resolved lazily because the Discord module isn't loaded yet when this file runs
@@ -442,7 +293,7 @@ function buildItem(config: any): any {
         case "custom": return config.render ?? null;
         default:
             return (
-                <M.MenuItem key={config.id} id={config.id} label={config.label} color={config.danger ? "danger" : undefined} action={config.action} disabled={config.disabled} subtext={config.subtext}>
+                <M.MenuItem key={config.id ?? config.label} id={config.id ?? config.label} label={config.label} color={config.danger || config.color === "danger" ? "danger" : undefined} action={config.action} disabled={config.disabled} subtext={config.subtext}>
                     {config.items ? config.items.map(buildItem) : undefined}
                 </M.MenuItem>
             );
@@ -451,7 +302,7 @@ function buildItem(config: any): any {
 
 const ContextMenuApi_ = {
     patch(navId: string, cb: AnyFn) {
-        const wrapped: NavContextMenuPatchCallback = (children, ...args) => cb({ props: { children } }, args[0]);
+        const wrapped: NavContextMenuPatchCallback = (children, ...args) => cb({ props: { navId, children } }, args[0]);
         menuPatches.set(cb, wrapped);
         addContextMenuPatch(navId, wrapped);
         return () => ContextMenuApi_.unpatch(navId, cb);
@@ -624,13 +475,17 @@ export interface AddonAccess {
     toggle(type: "plugin" | "theme", name: string): void;
     get(type: "plugin" | "theme", name: string): any;
     getAll(type: "plugin" | "theme"): any[];
-    reload(type: "plugin" | "theme", name: string): void;
+    reload(type: "plugin" | "theme", name: string): void | Promise<void>;
 }
 
 let addons: AddonAccess | undefined;
 export const setAddonAccess = (a: AddonAccess | undefined) => { addons = a; };
 
+const folders = { plugin: "", theme: "" };
+export const setAddonFolders = (plugins: string, themes: string) => { folders.plugin = plugins; folders.theme = themes; };
+
 const addonApi = (type: "plugin" | "theme") => ({
+    get folder() { return folders[type]; },
     isEnabled: (name: string) => !!addons?.isEnabled(type, name),
     enable: (name: string) => addons?.enable(type, name),
     disable: (name: string) => addons?.disable(type, name),
@@ -647,8 +502,9 @@ const bindCaller = <T extends Record<string, AnyFn>>(api: T, caller: string) =>
 
 const staticApi = {
     version: "1.14.6",
-    React,
-    ReactDOM,
+    get React() { return React; },
+    // spread lazily, ReactDOM is a lazy webpack proxy that cannot be read before Discord has loaded
+    get ReactDOM() { return { ...ReactDOM, createRoot }; },
     Patcher: PatcherApi,
     Webpack: WebpackApi,
     DOM: DomApi,
@@ -727,7 +583,7 @@ export function createBdApi() {
         get Net() { return NetApi; }
         get Components() { return staticApi.Components; }
         get React() { return React; }
-        get ReactDOM() { return ReactDOM; }
+        get ReactDOM() { return { ...ReactDOM, createRoot }; }
     }
 
     // static members must not clobber the instance fields defined above

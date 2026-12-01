@@ -82,6 +82,10 @@ export default {
         supportsWindowsMaterial: () => sendSync<boolean>(IpcEvents.SUPPORTS_WINDOWS_MATERIAL),
         openExternal: (url: string) => invoke<void>(IpcEvents.OPEN_EXTERNAL, url),
         getRendererCss: () => invoke<string>(IpcEvents.GET_RENDERER_CSS),
+        pluginSync: (channel: string, ...args: any[]) => {
+            if (!channel.startsWith("DoXckSync:")) throw new Error("Invalid channel");
+            return ipcRenderer.sendSync(channel, ...args);
+        },
         onRendererCssUpdate: (cb: (newCss: string) => void) => {
             if (!IS_DEV) return;
 

@@ -7,8 +7,9 @@
 import { Logger } from "@utils/Logger";
 import { FluxDispatcher } from "@webpack/common";
 
-import { AddonAccess, primeConfigs, setAddonAccess, unpatchAllFor } from "./api";
+import { AddonAccess, primeConfigs, setAddonAccess, setAddonFolders, unpatchAllFor } from "./api";
 import { Native } from "./native-bridge";
+import { BufferShim, makeRequire } from "./nodeShim";
 
 const logger = new Logger("BetterDiscordPlugins", "#8aadf4");
 
@@ -29,6 +30,7 @@ export interface Addon {
 }
 
 let addons: Addon[] = [];
+let pluginsDir = "";
 const listeners = new Set<() => void>();
 
 let isEnabled: (key: string) => boolean = () => false;
@@ -69,70 +71,13 @@ function parseMeta(code: string, filename: string) {
     };
 }
 
-// ------------------------------------------------------------ require() for plugins
-
-class MiniEmitter {
-    private handlers = new Map<string, Set<(...a: any[]) => void>>();
-
-    on(e: string, f: (...a: any[]) => void) {
-        if (!this.handlers.has(e)) this.handlers.set(e, new Set());
-        this.handlers.get(e)!.add(f);
-        return this;
-    }
-    addListener = this.on;
-
-    off(e: string, f: (...a: any[]) => void) {
-        this.handlers.get(e)?.delete(f);
-        return this;
-    }
-    removeListener = this.off;
-
-    once(e: string, f: (...a: any[]) => void) {
-        const wrapper = (...a: any[]) => { this.off(e, wrapper); f(...a); };
-        return this.on(e, wrapper);
-    }
-
-    emit(e: string, ...a: any[]) {
-        this.handlers.get(e)?.forEach(f => f(...a));
-        return !!this.handlers.get(e)?.size;
-    }
-}
-
-const pathShim = {
-    sep: "/",
-    join: (...p: string[]) => p.join("/").replace(/\/+/g, "/"),
-    resolve: (...p: string[]) => p.join("/").replace(/\/+/g, "/"),
-    basename: (p: string, ext?: string) => {
-        const b = p.split(/[\\/]/).pop() ?? "";
-        return ext && b.endsWith(ext) ? b.slice(0, -ext.length) : b;
-    },
-    dirname: (p: string) => p.split(/[\\/]/).slice(0, -1).join("/") || ".",
-    extname: (p: string) => p.match(/\.[^./\\]+$/)?.[0] ?? ""
-};
-
-function makeRequire(addonName: string) {
-    return (id: string) => {
-        switch (id) {
-            case "path": return pathShim;
-            case "events": return Object.assign(MiniEmitter, { EventEmitter: MiniEmitter, default: MiniEmitter });
-            case "electron": return {
-                shell: { openExternal: (url: string) => window.open(url, "_blank") },
-                clipboard: { writeText: (t: string) => navigator.clipboard.writeText(t) }
-            };
-            case "process": return (window as any).process ?? {};
-            default:
-                throw new Error(`[${addonName}] require("${id}") is not supported by the DoXck BetterDiscord compatibility layer`);
-        }
-    };
-}
-
 // ------------------------------------------------------------ plugins
 
 function evaluatePlugin(addon: Addon) {
     const meta = parseMeta(addon.code, addon.filename);
     const module: { exports: any; } = { exports: {} };
-    const fn = new Function("module", "exports", "require", "__filename", "__dirname", `${addon.code}\n//# sourceURL=bd-plugin://${addon.filename}`);
-    fn(module, module.exports, makeRequire(addon.name), addon.filename, "");
+    const fn = new Function("module", "exports", "require", "__filename", "__dirname", "Buffer", `${addon.code}\n//# sourceURL=bd-plugin://${addon.filename}`);
+    fn(module, module.exports, makeRequire(addon.name), `${pluginsDir}/${addon.filename}`, pluginsDir, BufferShim);
 
     const exported = module.exports;
     if (typeof exported !== "function") return exported;
@@ -233,7 +178,9 @@ function stopAll() {
 export async function reloadAddons() {
     stopAll();
 
-    const { addons: raw, configs } = await Native.listAddons();
+    const { addons: raw, configs, dir } = await Native.listAddons();
+    pluginsDir = dir;
+    setAddonFolders(dir, dir.replace(/[/]plugins$/, "/themes"));
     primeConfigs(configs);
 
     addons = raw.map(r => {
@@ -264,7 +211,7 @@ export function initManager(get: (key: string) => boolean, set: (key: string, va
     isEnabled = get;
     setEnabled = set;
 
-    const find = (type: AddonType, name: string) => addons.find(a => a.type === type && a.name === name);
+    const find = (type: AddonType, name: string) => addons.find(a => a.type === type && (a.name === name || a.filename === name));
     const access: AddonAccess = {
         isEnabled: (type, name) => !!find(type, name)?.enabled,
         enable: (type, name) => { const a = find(type, name); if (a) setAddonEnabled(a, true); },
@@ -272,13 +219,19 @@ export function initManager(get: (key: string) => boolean, set: (key: string, va
         toggle: (type, name) => { const a = find(type, name); if (a) setAddonEnabled(a, !a.enabled); },
         get: (type, name) => find(type, name),
         getAll: type => addons.filter(a => a.type === type),
-        reload: (type, name) => {
+        reload: async (type, name) => {
             const a = find(type, name);
-            if (a?.enabled) {
-                disableAddon(a);
-                enableAddon(a);
-                notify();
-            }
+            if (!a) return;
+
+            const wasEnabled = a.enabled;
+            if (wasEnabled) disableAddon(a);
+
+            // pick up changes made to the file on disk (plugins use this after they update themselves)
+            const fresh = (await Native.listAddons()).addons.find(x => x.filename === a.filename);
+            if (fresh) a.code = fresh.content;
+
+            if (wasEnabled) enableAddon(a);
+            notify();
         }
     };
     setAddonAccess(access);
