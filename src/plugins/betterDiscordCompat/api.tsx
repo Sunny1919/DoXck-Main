@@ -10,6 +10,7 @@ import { Logger } from "@utils/Logger";
 import { cache, fluxStores, wreq } from "@webpack";
 import { Alerts, ContextMenuApi, Menu, React, ReactDOM, showToast, useStateFromStores } from "@webpack/common";
 
+import { Native } from "./native-bridge";
 
 const logger = new Logger("BetterDiscordCompat", "#8aadf4");
 
@@ -338,7 +339,7 @@ export function primeConfigs(configs: Record<string, string>) {
 function flushConfig(name: string) {
     clearTimeout(saveTimers.get(name));
     saveTimers.set(name, setTimeout(() => {
-        VencordNative.addons.writeConfig(name, JSON.stringify(dataCache.get(name) ?? {}, null, 4)).catch(e => logger.error("Failed to save config", name, e));
+        Native.writeConfig(name, JSON.stringify(dataCache.get(name) ?? {}, null, 4)).catch(e => logger.error("Failed to save config", name, e));
     }, 150));
 }
 
@@ -598,7 +599,7 @@ const NetApi = {
     async fetch(url: string, options: RequestInit & { body?: any; } = {}) {
         const headers: Record<string, string> = {};
         new Headers(options.headers as any).forEach((v, k) => headers[k] = v);
-        const res = await VencordNative.addons.fetch(url, {
+        const res = await Native.fetchUrl(url, {
             method: options.method,
             headers,
             body: typeof options.body === "string" ? options.body : undefined

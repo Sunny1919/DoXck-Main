@@ -55,10 +55,4 @@ export const enum IpcEvents {
     PRELOAD_GET_RENDERER_JS = "VencordPreloadGetRendererJs",
 
     SUPPORTS_WINDOWS_MATERIAL = "VencordSupportsWindowsMaterial",
-
-    ADDONS_LIST_SYNC = "DoXckAddonsListSync",
-    ADDONS_LIST = "DoXckAddonsList",
-    ADDONS_OPEN_FOLDER = "DoXckAddonsOpenFolder",
-    ADDONS_WRITE_CONFIG = "DoXckAddonsWriteConfig",
-    ADDONS_FETCH = "DoXckAddonsFetch",
 }

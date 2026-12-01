@@ -67,16 +67,3 @@ Regardless, if your account is very important to you and it getting disabled wou
 Additionally, make sure not to post screenshots with Vencord in a server where you might get banned for it
 
 </details>
-
-## Addons (BetterDiscord + Vencord plugins)
-
-DoXck loads everything from one folder: `%APPDATA%\DoXck\plugins` and `%APPDATA%\DoXck\themes`
-(Settings -> DoXck -> Addons -> Open folder).
-
-| File | What it is |
-| --- | --- |
-| `Name.plugin.js` | BetterDiscord plugin (runs on DoXck's partial `BdApi`) |
-| `Name.vc.js` | Vencord plugin written as plain JavaScript, `module.exports = definePlugin({ ... })` |
-| `Name.theme.css` | BetterDiscord theme |
-
-Vencord plugins that use `patches` need a Discord restart; TypeScript plugins still have to be built into DoXck.

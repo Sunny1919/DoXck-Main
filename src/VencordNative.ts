@@ -5,7 +5,6 @@
  */
 
 import type { Settings } from "@api/Settings";
-import type { AddonList } from "@main/addons";
 import type { CspRequestResult } from "@main/csp/manager";
 import type { PluginIpcMappings } from "@main/ipcPlugins";
 import type { UserThemeHeader } from "@main/themes";
@@ -45,14 +44,6 @@ export default {
         getSystemValues: () => invoke<Record<string, string>>(IpcEvents.GET_THEME_SYSTEM_VALUES),
 
         openFolder: () => invoke<void>(IpcEvents.OPEN_THEMES_FOLDER),
-    },
-
-    addons: {
-        listSync: () => sendSync<AddonList>(IpcEvents.ADDONS_LIST_SYNC),
-        list: () => invoke<AddonList>(IpcEvents.ADDONS_LIST),
-        openFolder: () => invoke<void>(IpcEvents.ADDONS_OPEN_FOLDER),
-        writeConfig: (name: string, data: string) => invoke<void>(IpcEvents.ADDONS_WRITE_CONFIG, name, data),
-        fetch: (url: string, init?: { method?: string; headers?: Record<string, string>; body?: string; }) => invoke<{ status: number; statusText: string; url: string; headers: [string, string][]; body: string; }>(IpcEvents.ADDONS_FETCH, url, init),
     },
 
     updater: {

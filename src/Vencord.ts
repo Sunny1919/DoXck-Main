@@ -40,7 +40,6 @@ import { SettingsRouter } from "@webpack/common";
 import { get as dsGet } from "./api/DataStore";
 import { NotificationData, showNotification } from "./api/Notifications";
 import { initPluginManager, PMLogger, startAllPlugins } from "./api/PluginManager";
-import { loadRuntimeVencordPlugins } from "./api/RuntimeAddons";
 import { PlainSettings, Settings, SettingsStore } from "./api/Settings";
 import { areLocalSettingsDirty, getCloudSettings, getCloudSyncDirection, markLocalSettingsDirty, putCloudSettings, shouldCloudSync } from "./api/SettingsSync/cloudSync";
 import { relaunch } from "./utils/native";
@@ -174,7 +173,6 @@ async function init() {
     }
 }
 
-loadRuntimeVencordPlugins();
 initPluginManager();
 initStyles();
 startAllPlugins(StartAt.Init);

@@ -28,7 +28,6 @@ import { open, readdir, readFile } from "fs/promises";
 import { release } from "os";
 import { join } from "path";
 
-import { ADDONS_DIR, fetchUrl, listAddons, writeConfig } from "./addons";
 import { registerCspIpcHandlers } from "./csp/manager";
 import { getThemeInfo, stripBOM, UserThemeHeader } from "./themes";
 import { ALLOWED_PROTOCOLS, QUICK_CSS_PATH, SETTINGS_DIR, THEMES_DIR } from "./utils/constants";
@@ -105,18 +104,6 @@ ipcMain.handle(IpcEvents.GET_THEME_SYSTEM_VALUES, () => {
 });
 
 ipcMain.handle(IpcEvents.OPEN_THEMES_FOLDER, () => shell.openPath(THEMES_DIR));
-
-ipcMain.on(IpcEvents.ADDONS_LIST_SYNC, e => {
-    try {
-        e.returnValue = listAddons();
-    } catch {
-        e.returnValue = { addons: [], configs: {} };
-    }
-});
-ipcMain.handle(IpcEvents.ADDONS_LIST, () => listAddons());
-ipcMain.handle(IpcEvents.ADDONS_OPEN_FOLDER, () => (listAddons(), shell.openPath(ADDONS_DIR)));
-ipcMain.handle(IpcEvents.ADDONS_WRITE_CONFIG, (_, name: string, data: string) => writeConfig(name, data));
-ipcMain.handle(IpcEvents.ADDONS_FETCH, (_, url: string, init) => fetchUrl(url, init));
 ipcMain.handle(IpcEvents.OPEN_SETTINGS_FOLDER, () => shell.openPath(SETTINGS_DIR));
 
 let fsWatchers = [] as FSWatcher[];
